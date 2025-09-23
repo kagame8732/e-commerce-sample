@@ -33,6 +33,14 @@ export const logout = createAsyncThunk("auth/logout", async () => {
   localStorage.removeItem("token");
 });
 
+export const validateToken = createAsyncThunk(
+  "auth/validateToken",
+  async () => {
+    const response = await authAPI.getProfile();
+    return response;
+  }
+);
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
@@ -84,6 +92,26 @@ const authSlice = createSlice({
         state.user = null;
         state.token = null;
         state.isAuthenticated = false;
+      })
+      // Validate Token
+      .addCase(validateToken.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(
+        validateToken.fulfilled,
+        (state, action: PayloadAction<{ user: User }>) => {
+          state.loading = false;
+          state.user = action.payload.user;
+          state.isAuthenticated = true;
+        }
+      )
+      .addCase(validateToken.rejected, (state) => {
+        state.loading = false;
+        state.user = null;
+        state.token = null;
+        state.isAuthenticated = false;
+        localStorage.removeItem("token");
       });
   },
 });

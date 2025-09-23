@@ -135,8 +135,8 @@ export const calculateTax = (
 
 // Calculate shipping
 export const calculateShipping = (amount: number): number => {
-  if (amount >= 100) return 0; // Free shipping over $100
-  return 9.99; // Standard shipping
+  if (amount >= 50000) return 0; // Free shipping over 50,000 RWF
+  return 2000; // Standard shipping in RWF
 };
 
 // Get order status color

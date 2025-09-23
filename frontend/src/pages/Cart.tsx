@@ -5,15 +5,25 @@ import {
   updateQuantity,
   clearCart,
 } from "../store/slices/cartSlice";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Trash2, Plus, Minus, ShoppingBag } from "lucide-react";
 import toast from "react-hot-toast";
+import { useEffect } from "react";
 
 const Cart = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const { items, total, itemCount } = useSelector(
     (state: RootState) => state.cart
   );
+  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      toast.error("Please login to view your cart");
+      navigate("/login");
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleQuantityChange = (id: string, quantity: number) => {
     if (quantity <= 0) {
@@ -79,7 +89,9 @@ const Cart = () => {
                   )}
                   <div className="flex-1">
                     <h3 className="font-semibold text-lg">{item.name}</h3>
-                    <p className="text-gray-600">${item.price}</p>
+                    <p className="text-gray-600">
+                      {item.price.toLocaleString()} RWF
+                    </p>
                   </div>
                   <div className="flex items-center space-x-2">
                     <button
@@ -102,7 +114,7 @@ const Cart = () => {
                   </div>
                   <div className="text-right">
                     <p className="font-semibold text-lg">
-                      ${(item.price * item.quantity).toFixed(2)}
+                      {(item.price * item.quantity).toLocaleString()} RWF
                     </p>
                     <button
                       onClick={() => handleRemoveItem(item.id)}
@@ -124,7 +136,7 @@ const Cart = () => {
             <div className="space-y-2 mb-4">
               <div className="flex justify-between">
                 <span>Items ({itemCount})</span>
-                <span>${total.toFixed(2)}</span>
+                <span>{total.toLocaleString()} RWF</span>
               </div>
               <div className="flex justify-between">
                 <span>Shipping</span>
@@ -132,13 +144,13 @@ const Cart = () => {
               </div>
               <div className="flex justify-between">
                 <span>Tax</span>
-                <span>$0.00</span>
+                <span>0 RWF</span>
               </div>
             </div>
             <div className="border-t pt-4">
               <div className="flex justify-between text-lg font-semibold">
                 <span>Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>{total.toLocaleString()} RWF</span>
               </div>
             </div>
             <Link

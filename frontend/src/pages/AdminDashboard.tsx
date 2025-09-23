@@ -1,4 +1,5 @@
 import { Users, Package, ShoppingBag, DollarSign } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const AdminDashboard = () => {
   return (
@@ -49,7 +50,7 @@ const AdminDashboard = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Revenue</p>
-              <p className="text-2xl font-semibold">$0.00</p>
+              <p className="text-2xl font-semibold">0 RWF</p>
             </div>
           </div>
         </div>
@@ -67,12 +68,36 @@ const AdminDashboard = () => {
         <div className="card p-6">
           <h2 className="text-xl font-semibold mb-4">Quick Actions</h2>
           <div className="space-y-4">
-            <button className="btn btn-primary w-full">Add New Product</button>
-            <button className="btn btn-outline w-full">
+            <Link
+              to="/admin/products/new"
+              className="btn btn-primary w-full block text-center"
+            >
+              Add New Product
+            </Link>
+            <Link
+              to="/admin/products"
+              className="btn btn-outline w-full block text-center"
+            >
+              Manage Products
+            </Link>
+            <Link
+              to="/admin/categories"
+              className="btn btn-outline w-full block text-center"
+            >
               Manage Categories
-            </button>
-            <button className="btn btn-outline w-full">View All Orders</button>
-            <button className="btn btn-outline w-full">Manage Users</button>
+            </Link>
+            <Link
+              to="/admin/orders"
+              className="btn btn-outline w-full block text-center"
+            >
+              View All Orders
+            </Link>
+            <Link
+              to="/admin/users"
+              className="btn btn-outline w-full block text-center"
+            >
+              Manage Users
+            </Link>
           </div>
         </div>
       </div>
