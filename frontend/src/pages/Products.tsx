@@ -1,25 +1,55 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { RootState, AppDispatch } from "../store/store";
 import { fetchProducts } from "../store/slices/productSlice";
+import { fetchCategories } from "../store/slices/categorySlice";
 import { addToCart } from "../store/slices/cartSlice";
+import { useDebounce } from "../hooks";
 import { ShoppingCart, Search } from "lucide-react";
 import toast from "react-hot-toast";
 
 const Products = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const { products, loading } = useSelector(
     (state: RootState) => state.products
   );
+  const { categories, loading: categoriesLoading } = useSelector(
+    (state: RootState) => state.categories
+  );
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
 
+  // Debug authentication state
+  console.log("Products component - isAuthenticated:", isAuthenticated, "user:", user);
+
+  // Debounce search term to avoid too many API calls
+  const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
   useEffect(() => {
-    dispatch(fetchProducts({ search: searchTerm, category: selectedCategory }));
-  }, [dispatch, searchTerm, selectedCategory]);
+    dispatch(fetchCategories());
+  }, [dispatch]);
+
+  useEffect(() => {
+    dispatch(
+      fetchProducts({
+        search: debouncedSearchTerm.trim() || undefined,
+        category: selectedCategory || undefined,
+      })
+    );
+  }, [dispatch, debouncedSearchTerm, selectedCategory]);
 
   const handleAddToCart = (product: any) => {
+    console.log("Add to cart clicked. isAuthenticated:", isAuthenticated, "user:", user);
+    
+    if (!isAuthenticated) {
+      toast.error("Please login to add items to cart");
+      navigate("/login");
+      return;
+    }
+
     dispatch(
       addToCart({
         id: product.id,
@@ -32,7 +62,7 @@ const Products = () => {
     toast.success("Added to cart!");
   };
 
-  if (loading) {
+  if (loading && products.length === 0) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center">Loading products...</div>
@@ -56,16 +86,24 @@ const Products = () => {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             />
+            {loading && searchTerm !== debouncedSearchTerm && (
+              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-500"></div>
+              </div>
+            )}
           </div>
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            disabled={categoriesLoading}
           >
             <option value="">All Categories</option>
-            <option value="smartphones">Smartphones</option>
-            <option value="laptops">Laptops</option>
-            <option value="headphones">Headphones</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -103,14 +141,19 @@ const Products = () => {
               </p>
               <div className="flex items-center justify-between">
                 <span className="text-2xl font-bold text-primary-600">
-                  ${product.price}
+                  {product.price.toLocaleString()} RWF
                 </span>
                 <button
                   onClick={() => handleAddToCart(product)}
-                  className="btn btn-primary flex items-center"
+                  className={`btn flex items-center ${
+                    isAuthenticated ? "btn-primary" : "btn-secondary opacity-75"
+                  }`}
+                  title={
+                    !isAuthenticated ? "Login required to add to cart" : ""
+                  }
                 >
                   <ShoppingCart className="w-4 h-4 mr-2" />
-                  Add to Cart
+                  {isAuthenticated ? "Add to Cart" : "Login to Add"}
                 </button>
               </div>
             </div>

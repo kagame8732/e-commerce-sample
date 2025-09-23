@@ -27,12 +27,14 @@ export class EmailService {
           ${orderItems
             .map(
               (item) => `
-            <li>${item.product.name} x ${item.quantity} - $${item.unitPrice}</li>
+            <li>${item.product.name} x ${
+                item.quantity
+              } - ${item.unitPrice.toLocaleString()} RWF</li>
           `
             )
             .join("")}
         </ul>
-        <p><strong>Total: $${order.totalAmount}</strong></p>
+        <p><strong>Total: ${order.totalAmount.toLocaleString()} RWF</strong></p>
         <p>We'll send you another email when your order ships.</p>
       `,
     };
@@ -78,12 +80,14 @@ export class EmailService {
           ${orderItems
             .map(
               (item) => `
-            <li>${item.product.name} x ${item.quantity} - $${item.unitPrice}</li>
+            <li>${item.product.name} x ${
+                item.quantity
+              } - ${item.unitPrice.toLocaleString()} RWF</li>
           `
             )
             .join("")}
         </ul>
-        <p><strong>Total: $${order.totalAmount}</strong></p>
+        <p><strong>Total: ${order.totalAmount.toLocaleString()} RWF</strong></p>
       `,
     };
 

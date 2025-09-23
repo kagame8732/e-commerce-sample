@@ -53,7 +53,7 @@ const Dashboard = () => {
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Total Spent</p>
-              <p className="text-2xl font-semibold">$0.00</p>
+              <p className="text-2xl font-semibold">0 RWF</p>
             </div>
           </div>
         </div>

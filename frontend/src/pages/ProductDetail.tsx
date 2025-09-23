@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "../store/store";
 import {
@@ -13,10 +13,12 @@ import toast from "react-hot-toast";
 
 const ProductDetail = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
-  const { currentProduct, loading } = useSelector(
+  const { currentProduct, loading, error } = useSelector(
     (state: RootState) => state.products
   );
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
 
   useEffect(() => {
     if (id) {
@@ -28,6 +30,14 @@ const ProductDetail = () => {
   }, [dispatch, id]);
 
   const handleAddToCart = () => {
+    console.log("Add to cart clicked. isAuthenticated:", isAuthenticated, "user:", user);
+    
+    if (!isAuthenticated) {
+      toast.error("Please login to add items to cart");
+      navigate("/login");
+      return;
+    }
+
     if (currentProduct) {
       dispatch(
         addToCart({
@@ -50,11 +60,29 @@ const ProductDetail = () => {
     );
   }
 
-  if (!currentProduct) {
+  if (error) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Error loading product</h1>
+          <p className="text-red-600 mb-4">{error}</p>
+          <Link to="/products" className="btn btn-primary">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Products
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (!currentProduct && !loading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="text-center">
           <h1 className="text-2xl font-bold mb-4">Product not found</h1>
+          <p className="text-gray-600 mb-4">
+            The product you're looking for doesn't exist.
+          </p>
           <Link to="/products" className="btn btn-primary">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Products
@@ -97,7 +125,7 @@ const ProductDetail = () => {
 
           <div className="mb-6">
             <span className="text-4xl font-bold text-primary-600">
-              ${currentProduct.price}
+              {currentProduct.price.toLocaleString()} RWF
             </span>
           </div>
 
@@ -114,10 +142,23 @@ const ProductDetail = () => {
             <button
               onClick={handleAddToCart}
               disabled={currentProduct.stock === 0}
-              className="btn btn-primary w-full flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`btn w-full flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed ${
+                isAuthenticated ? "btn-primary" : "btn-secondary opacity-75"
+              }`}
+              title={
+                !isAuthenticated
+                  ? "Login required to add to cart"
+                  : currentProduct.stock === 0
+                  ? "Out of stock"
+                  : ""
+              }
             >
               <ShoppingCart className="w-5 h-5 mr-2" />
-              {currentProduct.stock === 0 ? "Out of Stock" : "Add to Cart"}
+              {currentProduct.stock === 0
+                ? "Out of Stock"
+                : isAuthenticated
+                ? "Add to Cart"
+                : "Login to Add"}
             </button>
           </div>
 

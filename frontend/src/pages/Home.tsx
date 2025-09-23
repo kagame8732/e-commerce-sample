@@ -75,7 +75,9 @@ const Home = () => {
                 <span className="text-2xl">🚚</span>
               </div>
               <h3 className="text-xl font-semibold mb-2">Free Shipping</h3>
-              <p className="text-gray-600">Free shipping on orders over $50</p>
+              <p className="text-gray-600">
+                Free shipping on orders over 50,000 RWF
+              </p>
             </div>
             <div className="text-center">
               <div className="w-16 h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
